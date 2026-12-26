@@ -112,10 +112,12 @@ class _SavePointAppState extends ConsumerState<SavePointApp> {
     // 起動時広告（1日1回、サブスク加入者には表示しない）。「遊んだ／遊びたい」を
     // 記録するフロー自体には一切関与しない、起動直後のみの広告枠。
     // 未ログイン（オンボーディング中）はまだ記録体験に至っていないので対象外とする。
-    if (ref.read(currentUserProvider) != null &&
-        !ref.read(isAdFreeProvider)) {
-      unawaited(ref.read(launchAdServiceProvider).maybeShow());
-    }
+    if (ref.read(currentUserProvider) != null) unawaited(_showLaunchAd());
+  }
+
+  Future<void> _showLaunchAd() async {
+    if (!await ref.read(canShowLaunchAdProvider.future) || !mounted) return;
+    await ref.read(launchAdServiceProvider).maybeShow();
   }
 
   /// 「本日発売」ウィジェット向けに、全ユーザー向けの本日発売作品を取得して同期する。

@@ -33,6 +33,21 @@ final isAdFreeProvider = Provider<bool>((ref) {
       false;
 });
 
+/// 起動直後の広告を出してよいか。[isAdFreeProvider]は購入情報が届くまでfalseを返すため、
+/// 起動時にそのまま使うと購入済みの人にも広告が出てしまう。購入情報が届くのを待ち、
+/// 時間内に確認できなければ（オフライン等）、購入済みの可能性があるので出さない。
+final canShowLaunchAdProvider = FutureProvider<bool>((ref) async {
+  try {
+    final info = await ref
+        .read(customerInfoProvider.future)
+        .timeout(const Duration(seconds: 10));
+    return !(info?.entitlements.active.containsKey(Entitlements.adFree) ??
+        false);
+  } catch (_) {
+    return false;
+  }
+});
+
 /// 購入可能なオファリング一覧。SDK未configure時はnull
 /// （ペイウォール画面はこれをnullとして扱い「準備中」表示にする）。
 final offeringsProvider = FutureProvider<Offerings?>((ref) async {

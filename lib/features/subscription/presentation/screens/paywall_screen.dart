@@ -7,9 +7,11 @@ import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/analytics/analytics_service.dart';
+import '../../../../core/subscription/entitlements.dart';
 import '../../../../core/subscription/subscription_providers.dart';
 import '../../../../core/subscription/subscription_service.dart';
 import '../../../../core/widgets/async_state_views.dart';
+import '../../domain/plan_labels.dart';
 
 const _privacyPolicyUrl =
     'https://biffi1130.github.io/savepoint/privacy-policy.html';
@@ -94,15 +96,24 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       ref.read(appAnalyticsProvider).logPaywallRestoreTapped(source: widget.source),
     );
     try {
-      await Purchases.restorePurchases();
+      final info = await Purchases.restorePurchases();
+      final restored = info.entitlements.active.containsKey(Entitlements.adFree);
       ref.invalidate(customerInfoProvider);
-      unawaited(
-        ref.read(appAnalyticsProvider).logPaywallRestoreSucceeded(source: widget.source),
-      );
+      if (restored) {
+        unawaited(
+          ref
+              .read(appAnalyticsProvider)
+              .logPaywallRestoreSucceeded(source: widget.source),
+        );
+      }
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('購入情報を復元しました')));
+        ).showSnackBar(
+          SnackBar(
+            content: Text(restored ? '購入情報を復元しました' : '復元できる購入が見つかりませんでした'),
+          ),
+        );
       }
     } catch (_) {
       if (mounted) {
@@ -132,29 +143,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     return '$totalUnits$unitLabel無料でお試しいただけます';
   }
 
-  /// プラン一覧の下に表示する注意書き。サブスクリプション（自動更新）と
-  /// 買い切り（非消耗型）が混在する場合があるため、実際に表示されている
-  /// パッケージの種類に応じて文言を出し分ける。
-  String _disclaimerText(List<Package> packages) {
-    final hasSubscription = packages.any(
-      (p) => p.packageType != PackageType.lifetime,
-    );
-    final hasLifetime = packages.any(
-      (p) => p.packageType == PackageType.lifetime,
-    );
-    final parts = <String>[];
-    if (hasSubscription) {
-      parts.add(
-        '購入したプランは自動更新されます。無料トライアル終了後は自動的に課金が開始されます。'
-        'iOSではApp Storeの「サブスクリプション」、AndroidではGoogle Playの'
-        '「お支払いと定期購入」から、次回更新の24時間前までにいつでも解約できます。',
-      );
-    }
-    if (hasLifetime) {
-      parts.add('「買い切り」プランは一度のお支払いで、以降自動更新・追加課金は発生しません。');
-    }
-    return parts.join('\n');
-  }
+  bool _isTrial(Package package) => _trialLabel(package.storeProduct) != null;
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +159,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             )
           : isAdFree
           ? const EmptyView(
-              message: 'すでにご契約中です。\nプロフィール画面から契約内容を確認できます。',
+              message: 'プレミアムプランをご利用中です。\n設定の「プレミアム」から確認できます。',
               icon: Icons.check_circle_outline,
             )
           : offeringsAsync.when(
@@ -253,7 +242,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                             onPressed: _isProcessing
                                 ? null
                                 : () => _purchase(package),
-                            child: Text(package.storeProduct.priceString),
+                            child: Text(
+                              priceLabel(
+                                package.storeProduct.priceString,
+                                package.packageType,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -268,7 +262,15 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      _disclaimerText(packages),
+                      planDisclaimer(
+                        hasSubscription: packages.any(
+                          (p) => p.packageType != PackageType.lifetime,
+                        ),
+                        hasTrial: packages.any(_isTrial),
+                        hasLifetime: packages.any(
+                          (p) => p.packageType == PackageType.lifetime,
+                        ),
+                      ),
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.outline,
