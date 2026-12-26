@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../review/review_prompt_service.dart';
 import '../../features/achievements/presentation/providers/achievement_tracker_provider.dart';
+import '../../features/game_log/presentation/providers/log_providers.dart';
 import '../../features/game_log/presentation/screens/my_logs_screen.dart';
 import '../../features/game_search/presentation/screens/game_search_screen.dart';
 import '../../features/home/presentation/screens/home_tabs_screen.dart';
@@ -29,10 +31,41 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     MyLogsScreen(),
   ];
 
+  static const _reviewPromptLogCount = 5;
+
+  bool _isCurrentRoute = false;
+
+  /// 上に重なっていた画面が閉じてこの画面に戻るたびに呼ばれる
+  /// （ModalRoute.ofがisCurrentの変化を通知するため）。
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+    if (isCurrent && !_isCurrentRoute) _promptReviewSoon();
+    _isCurrentRoute = isCurrent;
+  }
+
+  /// 予約済みのレビュー依頼を、画面遷移が落ち着いてから出す。
+  Future<void> _promptReviewSoon() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (!mounted || !_isCurrentRoute) return;
+    await ref.read(reviewPromptServiceProvider).promptIfRequested();
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.listen(myLogsProvider, (previous, next) {
+      final before = previous?.valueOrNull?.length;
+      final after = next.valueOrNull?.length;
+      if (before == null || after == null) return;
+      if (before < _reviewPromptLogCount && after >= _reviewPromptLogCount) {
+        ref.read(reviewPromptServiceProvider).requestLater();
+        if (_isCurrentRoute) _promptReviewSoon();
+      }
+    });
+
     // ログイン中は常にマウントされているこの画面から、新規解放された実績を
-    // 監視する（アナリティクス送信・レビュー依頼のトリガーを兼ねる）。
+    // 監視する（アナリティクス送信を兼ねる）。
     ref.listen(newlyUnlockedAchievementsProvider, (previous, next) {
       next.whenData((unlocked) {
         if (unlocked.isEmpty) return;

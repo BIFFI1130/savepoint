@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/moderation/content_filter.dart';
+import '../../../../core/review/review_prompt_service.dart';
 import '../../../../core/supabase/supabase_client.dart';
 import '../../../../core/widgets/async_state_views.dart';
 import '../../../../core/widgets/star_rating.dart';
@@ -32,6 +33,7 @@ class _LogReviewScreenState extends ConsumerState<LogReviewScreen> {
   bool _initialized = false;
   bool _draftApplied = false;
   bool _hadReview = false;
+  bool _wasCleared = false;
   GameLogVisibility _visibility = GameLogVisibility.public;
 
   @override
@@ -130,9 +132,24 @@ class _LogReviewScreenState extends ConsumerState<LogReviewScreen> {
       if (isNewReview && _visibility != GameLogVisibility.private_) {
         unawaited(_notifyFollowersOfNewReview());
       }
+      final isNewlyCleared = _isCleared && !_wasCleared;
+      if (isNewlyCleared) ref.read(reviewPromptServiceProvider).requestLater();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('記録を保存しました')));
+        final router = GoRouter.of(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          isNewlyCleared
+              ? SnackBar(
+                  content: const Text('クリアおめでとうございます！'),
+                  duration: const Duration(seconds: 6),
+                  persist: false,
+                  action: SnackBarAction(
+                    label: 'カードを作る',
+                    onPressed: () =>
+                        router.push('/games/${widget.gameId}/clear-card'),
+                  ),
+                )
+              : const SnackBar(content: Text('記録を保存しました')),
+        );
         context.pop();
       }
     } catch (e) {
@@ -222,6 +239,7 @@ class _LogReviewScreenState extends ConsumerState<LogReviewScreen> {
         _isCleared = existingLog.isCleared;
         _visibility = existingLog.visibility;
         _hadReview = _hasReview;
+        _wasCleared = existingLog.isCleared;
       }
     });
 

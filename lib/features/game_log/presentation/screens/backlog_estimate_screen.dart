@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/config/app_links.dart';
+import '../../../../core/review/review_prompt_service.dart';
 import '../../../../core/utils/share_card_capture.dart';
 import '../../../../core/widgets/async_state_views.dart';
 import '../../../../core/widgets/cover_image.dart';
@@ -42,7 +44,10 @@ class _BacklogEstimateScreenState extends ConsumerState<BacklogEstimateScreen> {
         text: 'SavePointで積みゲーを数えたら、週$_hoursLabel時間で消化に$spanかかる計算でした\n'
             '#積みゲー\n${AppLinks.shareFooter}',
       );
-      if (shared) {
+      if (shared == ShareResultStatus.success) {
+        ref.read(reviewPromptServiceProvider).requestLater();
+      }
+      if (shared != null) {
         await ref.read(appAnalyticsProvider).logShare(contentType: 'backlog');
       }
     } finally {

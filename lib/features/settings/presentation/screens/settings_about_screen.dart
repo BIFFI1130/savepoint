@@ -1,12 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/config/app_links.dart';
+import '../../../../core/review/review_prompt_service.dart';
 
 /// 設定 → アプリについて。レビュー投稿・プライバシーポリシー・利用規約へのリンク。
-class SettingsAboutScreen extends StatelessWidget {
+class SettingsAboutScreen extends ConsumerWidget {
   const SettingsAboutScreen({super.key});
 
   static const _privacyPolicyUrl =
@@ -22,7 +24,7 @@ class SettingsAboutScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: const Text('アプリについて')),
       body: ListView(
@@ -35,7 +37,10 @@ class SettingsAboutScreen extends StatelessWidget {
               leading: const Icon(Icons.star_outline),
               title: const Text('SavePointを評価する'),
               subtitle: const Text('App Storeでレビューを書く'),
-              onTap: () => _openUrl(AppLinks.appStoreWriteReviewUrl),
+              onTap: () {
+                ref.read(reviewPromptServiceProvider).markReviewLinkOpened();
+                _openUrl(AppLinks.appStoreWriteReviewUrl);
+              },
             ),
           ListTile(
             contentPadding: EdgeInsets.zero,

@@ -471,10 +471,6 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
                     const SizedBox(height: 8),
                     _LanguageSupportTable(languages: game.languageSupports),
                   ],
-                  if (!ref.watch(isAdFreeProvider)) ...[
-                    const SizedBox(height: 16),
-                    const BannerAdWidget(),
-                  ],
                   const SizedBox(height: 24),
                   logAsync.when(
                     data: (log) => _StatusAndLogSection(
@@ -511,6 +507,11 @@ class _GameDetailScreenState extends ConsumerState<GameDetailScreen> {
                     ),
                     const SizedBox(height: 8),
                     _GameCoverRow(games: game.similarGames),
+                  ],
+                  // 記録ボタンの近くに置くと誤タップを招くため、操作の少ない位置に出す。
+                  if (!ref.watch(isAdFreeProvider)) ...[
+                    const SizedBox(height: 24),
+                    const BannerAdWidget(),
                   ],
                   _PublicReviewsSection(gameId: widget.gameId),
                   const IgdbFooter(),
@@ -1153,6 +1154,14 @@ class _StatusAndLogSection extends StatelessWidget {
           icon: const Icon(Icons.playlist_add),
           label: const Text('コレクションに追加'),
         ),
+        if (isPlayed && log!.isCleared) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/games/$gameId/clear-card'),
+            icon: const Icon(Icons.emoji_events_outlined),
+            label: const Text('クリアカードを作ってシェア'),
+          ),
+        ],
         if (onDelete != null) ...[
           const SizedBox(height: 8),
           TextButton.icon(

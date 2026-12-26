@@ -15,6 +15,7 @@ import 'core/notifications/monthly_recap_reminder_service.dart';
 import 'core/notifications/push_notification_service.dart';
 import 'core/notifications/streak_reminder_service.dart';
 import 'core/preferences/content_filter_prefs.dart';
+import 'core/review/review_prompt_service.dart';
 import 'core/router/app_router.dart';
 import 'core/streak/app_open_streak_service.dart';
 import 'core/subscription/subscription_providers.dart';
@@ -56,6 +57,8 @@ class _SavePointAppState extends ConsumerState<SavePointApp> {
       _handleWidgetTap,
     );
     HomeWidget.initiallyLaunchedFromHomeWidget().then(_handleWidgetTap);
+
+    unawaited(ref.read(reviewPromptServiceProvider).recordLaunch());
 
     // アプリ起動ストリーク（記録の有無を問わない、単純な連続起動日数）。
     unawaited(ref.read(appOpenStreakServiceProvider).ensureTodayCounted());

@@ -13,6 +13,9 @@ import '../config/env.dart';
 /// 広告が読み込めていない場合（通信失敗・タイミングが早すぎた等）は[show]が何もせず
 /// 即座に完了するため、呼び出し側の本来の処理（保存など）を広告の成否でブロックしない。
 class InterstitialAdService {
+  /// 最後に全画面広告を閉じた時刻。直後にレビュー依頼を重ねないために使う。
+  static DateTime? lastClosedAt;
+
   InterstitialAd? _ad;
   bool _isLoading = false;
 
@@ -45,6 +48,7 @@ class InterstitialAdService {
     final completer = Completer<void>();
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
+        lastClosedAt = DateTime.now();
         ad.dispose();
         if (!completer.isCompleted) completer.complete();
         preload();

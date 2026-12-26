@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/analytics/analytics_service.dart';
-import '../../../../core/review/review_prompt_service.dart';
 import '../../../collections/presentation/providers/collection_providers.dart';
 import '../../../game_log/presentation/providers/log_providers.dart';
 import '../../domain/achievement.dart';
@@ -14,11 +13,10 @@ const _seenAchievementsKey = 'seen_achievement_ids';
 /// 「前回まで解放していなかったが今回解放された」実績はSharedPreferencesに
 /// 保存した「見た実績ID一覧」との差分で判定する。
 ///
-/// 新規解放があれば、実績ごとにアナリティクスイベントを送り、
-/// ストアレビュー依頼のトリガーとしても使う。
+/// 新規解放があれば、実績ごとにアナリティクスイベントを送る。
 /// 初回起動時（見た実績IDが1件も無い状態）は、既存データの移行等で
 /// 大量の実績が一度に「新規解放」扱いになるのを避けるため、記録だけ行い
-/// イベント送信・レビュー依頼は行わない。
+/// イベント送信は行わない。
 final newlyUnlockedAchievementsProvider = FutureProvider<List<Achievement>>((ref) async {
   final logs = await ref.watch(myLogsProvider.future);
   final collections = await ref.watch(myCollectionsProvider.future);
@@ -40,7 +38,6 @@ final newlyUnlockedAchievementsProvider = FutureProvider<List<Achievement>>((ref
   for (final id in newlyUnlockedIds) {
     await analytics.logAchievementUnlocked(id);
   }
-  await ref.read(reviewPromptServiceProvider).maybeRequestReview();
 
   return statuses
       .where((s) => newlyUnlockedIds.contains(s.achievement.id))

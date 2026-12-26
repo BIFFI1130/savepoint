@@ -13,6 +13,7 @@ import '../../features/auth/presentation/screens/sign_up_screen.dart';
 import '../../features/collections/presentation/screens/collection_detail_screen.dart';
 import '../../features/collections/presentation/screens/collections_screen.dart';
 import '../../features/favorites/presentation/screens/favorite_games_edit_screen.dart';
+import '../../features/game_log/presentation/screens/clear_card_screen.dart';
 import '../../features/game_log/presentation/screens/log_review_screen.dart';
 import '../../features/home/presentation/providers/home_providers.dart';
 import '../../features/home/presentation/screens/recommended_games_screen.dart';
@@ -195,6 +196,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final gameId = int.tryParse(state.pathParameters['id']!) ?? -1;
           return LogReviewScreen(gameId: gameId);
+        },
+      ),
+      GoRoute(
+        path: '/games/:id/clear-card',
+        builder: (context, state) {
+          final gameId = int.tryParse(state.pathParameters['id']!) ?? -1;
+          return ClearCardScreen(gameId: gameId);
         },
       ),
       GoRoute(

@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/config/app_links.dart';
+import '../../../../core/review/review_prompt_service.dart';
 import '../../../../core/analytics/analytics_service.dart';
 import '../../../../core/subscription/subscription_providers.dart';
 import '../../../../core/widgets/async_state_views.dart';
@@ -106,12 +107,15 @@ class _SummaryScreenState extends ConsumerState<SummaryScreen>
         '${dir.path}/savepoint_summary_${DateTime.now().millisecondsSinceEpoch}.png',
       );
       await file.writeAsBytes(byteData.buffer.asUint8List());
-      await SharePlus.instance.share(
+      final result = await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
           text: 'SavePointでの記録をシェア（$_periodLabel）\n${AppLinks.shareFooter}',
         ),
       );
+      if (result.status == ShareResultStatus.success) {
+        ref.read(reviewPromptServiceProvider).requestLater();
+      }
       await ref.read(appAnalyticsProvider).logShare(contentType: 'summary');
     } finally {
       if (mounted) setState(() => _isSharing = false);
