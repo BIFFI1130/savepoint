@@ -303,7 +303,9 @@ class _FavoriteGamesEditScreenState
                     ),
                   ),
                 ),
-                if (!isAdFree && slots.length >= _maxFavoritesFree)
+                if (premiumSalesEnabled &&
+                    !isAdFree &&
+                    slots.length >= _maxFavoritesFree)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: OutlinedButton.icon(

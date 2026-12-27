@@ -7,6 +7,7 @@ import 'genre_badge_selector.dart';
 
 /// 絞り込みシート内の「ジャンルから探す」セクション。サブスク限定機能。
 /// 未加入の場合はジャンル選択バッジの代わりに、サブスク加入ページへの誘導ボタンを表示する。
+/// プレミアムを販売していない間は、未加入の人にはセクションごと表示しない。
 /// 検索・トレンド・マイログ・発売日カレンダーの絞り込みシートで共通して使う。
 /// ジャンルを2つ以上選択すると、複数ジャンルの判定を「すべて当てはまる」（AND）
 /// 「いずれかが当てはまる」（OR、既定）から選べる切り替えを表示する。
@@ -26,6 +27,7 @@ class GenreFilterSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(premiumVisibleProvider)) return const SizedBox.shrink();
     final isSubscribed = ref.watch(isAdFreeProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

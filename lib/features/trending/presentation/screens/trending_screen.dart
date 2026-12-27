@@ -122,14 +122,17 @@ class _TrendingScreenState extends ConsumerState<TrendingScreen> {
         appBar: AppBar(
           title: const Text('トレンド'),
           actions: [
-            IconButton(
-              icon: Icon(
-                _hasActiveFilter ? Icons.filter_alt : Icons.filter_alt_outlined,
-                color: _hasActiveFilter ? Theme.of(context).colorScheme.primary : null,
+            // 出せる絞り込み条件が無い時は、空のシートを開かせない。
+            if (ref.watch(premiumVisibleProvider) ||
+                ref.watch(isAdultUserProvider))
+              IconButton(
+                icon: Icon(
+                  _hasActiveFilter ? Icons.filter_alt : Icons.filter_alt_outlined,
+                  color: _hasActiveFilter ? Theme.of(context).colorScheme.primary : null,
+                ),
+                tooltip: '絞り込み',
+                onPressed: _openFilterSheet,
               ),
-              tooltip: '絞り込み',
-              onPressed: _openFilterSheet,
-            ),
             IconButton(
               onPressed: () => setState(() => _isGridView = !_isGridView),
               icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),

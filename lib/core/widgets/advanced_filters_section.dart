@@ -36,6 +36,12 @@ class _AdvancedFiltersSectionState extends State<AdvancedFiltersSection> {
 
   @override
   Widget build(BuildContext context) {
+    // 出せる条件が1つも無い時に、開いても空の見出しだけを残さない。
+    if (!widget.showAdultOption &&
+        widget.onIncludeIndieChanged == null &&
+        widget.children.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

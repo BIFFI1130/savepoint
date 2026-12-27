@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../../../core/subscription/subscription_providers.dart';
 
 /// 設定画面の入り口。表示・通知・プレミアム・アプリについて・アカウントの
 /// 各セクションへ遷移するメニュー。元々は1画面に全項目を並べていたが、
 /// 項目数が増えて長くなったため、セクションごとに別画面へ切り出した。
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(title: const Text('設定')),
       body: ListView(
@@ -28,11 +31,12 @@ class SettingsScreen extends StatelessWidget {
             title: 'Steamから取り込む',
             onTap: () => context.push('/steam-import'),
           ),
-          _SettingsMenuTile(
-            icon: Icons.workspace_premium_outlined,
-            title: 'プレミアム',
-            onTap: () => context.push('/settings/premium'),
-          ),
+          if (ref.watch(premiumVisibleProvider))
+            _SettingsMenuTile(
+              icon: Icons.workspace_premium_outlined,
+              title: 'プレミアム',
+              onTap: () => context.push('/settings/premium'),
+            ),
           _SettingsMenuTile(
             icon: Icons.info_outline,
             title: 'アプリについて',

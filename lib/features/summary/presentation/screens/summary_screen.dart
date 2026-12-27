@@ -397,30 +397,32 @@ class _SummaryBody extends ConsumerWidget {
             const SizedBox(height: 8),
             _GenreBreakdown(genreCounts: summary.genreCounts),
           ],
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Text('詳細統計', style: Theme.of(context).textTheme.titleMedium),
-              if (!isAdFree) ...[
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.lock_outline,
-                  size: 14,
-                  color: Theme.of(context).colorScheme.outline,
-                ),
+          if (ref.watch(premiumVisibleProvider)) ...[
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Text('詳細統計', style: Theme.of(context).textTheme.titleMedium),
+                if (!isAdFree) ...[
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.lock_outline,
+                    size: 14,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
+                ],
               ],
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (isAdFree)
-            _DetailedStats(summary: summary)
-          else
-            OutlinedButton.icon(
-              onPressed: () =>
-                  context.push('/subscription/paywall?source=summary_stats'),
-              icon: const Icon(Icons.workspace_premium_outlined),
-              label: const Text('サブスクに加入して詳細な統計グラフを見る'),
             ),
+            const SizedBox(height: 8),
+            if (isAdFree)
+              _DetailedStats(summary: summary)
+            else
+              OutlinedButton.icon(
+                onPressed: () =>
+                    context.push('/subscription/paywall?source=summary_stats'),
+                icon: const Icon(Icons.workspace_premium_outlined),
+                label: const Text('サブスクに加入して詳細な統計グラフを見る'),
+              ),
+          ],
           const SizedBox(height: 24),
           Text('この期間に記録した作品', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),

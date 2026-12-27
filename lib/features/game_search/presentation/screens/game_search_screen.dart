@@ -312,10 +312,12 @@ class _GameSearchScreenState extends ConsumerState<GameSearchScreen> {
                 resultsAsync.when(
                   data: (results) {
                     if (results.games.isEmpty) {
-                      return const SliverFillRemaining(
+                      return SliverFillRemaining(
                         hasScrollBody: false,
                         child: EmptyView(
-                          message: 'ゲームタイトルを検索するか、\nジャンルを選んで探してみましょう',
+                          message: ref.watch(premiumVisibleProvider)
+                              ? 'ゲームタイトルを検索するか、\nジャンルを選んで探してみましょう'
+                              : 'ゲームタイトルを検索するか、\n対応ハードなどで絞り込んで探してみましょう',
                           icon: Icons.videogame_asset_outlined,
                         ),
                       );
@@ -401,6 +403,9 @@ class _GameSearchScreenState extends ConsumerState<GameSearchScreen> {
           sortAscending: _sortAscending,
           onSortAscendingChanged: _onSortAscendingChanged,
           isSubscribed: ref.watch(isAdFreeProvider),
+          showPopularity:
+              ref.watch(premiumVisibleProvider) ||
+              _sort == GameSortType.popularity,
           includeUpcoming: _includeUpcoming,
           onIncludeUpcomingChanged: _onIncludeUpcomingChanged,
         ),
@@ -429,6 +434,7 @@ class _SortSelector extends StatelessWidget {
     required this.sortAscending,
     required this.onSortAscendingChanged,
     required this.isSubscribed,
+    required this.showPopularity,
     required this.includeUpcoming,
     required this.onIncludeUpcomingChanged,
   });
@@ -439,6 +445,10 @@ class _SortSelector extends StatelessWidget {
   final bool sortAscending;
   final ValueChanged<bool> onSortAscendingChanged;
   final bool isSubscribed;
+
+  /// 「人気順」を選択肢に出すか。選択中の値が選択肢に無いとDropdownButtonが
+  /// 例外になるため、選択中は必ずtrueを渡すこと。
+  final bool showPopularity;
   final bool includeUpcoming;
   final ValueChanged<bool> onIncludeUpcomingChanged;
 
@@ -460,24 +470,26 @@ class _SortSelector extends StatelessWidget {
                   isDense: true,
                   items: [
                     for (final entry in _sortLabels.entries)
-                      DropdownMenuItem(
-                        value: entry.key,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(entry.value),
-                            if (entry.key == GameSortType.popularity &&
-                                !isSubscribed) ...[
-                              const SizedBox(width: 4),
-                              Icon(
-                                Icons.lock_outline,
-                                size: 14,
-                                color: Theme.of(context).colorScheme.outline,
-                              ),
+                      if (entry.key != GameSortType.popularity ||
+                          showPopularity)
+                        DropdownMenuItem(
+                          value: entry.key,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(entry.value),
+                              if (entry.key == GameSortType.popularity &&
+                                  !isSubscribed) ...[
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.lock_outline,
+                                  size: 14,
+                                  color: Theme.of(context).colorScheme.outline,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
                   ],
                   onChanged: enabled
                       ? (value) {

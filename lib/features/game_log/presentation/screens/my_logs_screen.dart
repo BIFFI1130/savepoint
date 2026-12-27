@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/subscription/subscription_providers.dart';
 import '../../../../core/utils/release_countdown.dart';
 import '../../../../core/widgets/advanced_filters_section.dart';
 import '../../../../core/widgets/async_state_views.dart';
@@ -265,18 +266,21 @@ class _MyLogsScreenState extends ConsumerState<MyLogsScreen>
                       ),
                     ],
                     const Spacer(),
-                    IconButton(
-                      icon: Icon(
-                        _hasActiveFilter
-                            ? Icons.filter_alt
-                            : Icons.filter_alt_outlined,
-                        color: _hasActiveFilter
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
+                    // 出せる絞り込み条件が無い時は、空のシートを開かせない。
+                    if (ref.watch(premiumVisibleProvider) ||
+                        ref.watch(isAdultUserProvider))
+                      IconButton(
+                        icon: Icon(
+                          _hasActiveFilter
+                              ? Icons.filter_alt
+                              : Icons.filter_alt_outlined,
+                          color: _hasActiveFilter
+                              ? Theme.of(context).colorScheme.primary
+                              : null,
+                        ),
+                        tooltip: '絞り込み',
+                        onPressed: _openFilterSheet,
                       ),
-                      tooltip: '絞り込み',
-                      onPressed: _openFilterSheet,
-                    ),
                     IconButton(
                       onPressed: () =>
                           setState(() => _isGridView = !_isGridView),

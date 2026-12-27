@@ -33,6 +33,16 @@ final isAdFreeProvider = Provider<bool>((ref) {
       false;
 });
 
+/// プレミアムを販売しているか。販売を見送っている間（2026-12-27決定）はfalseにして、
+/// 購入できないプランへの案内を画面に出さない。販売を始める時は、課金商品と
+/// 同じバージョンでtrueにする（手順: docs/release-notes/premium-submission.md）。
+const premiumSalesEnabled = false;
+
+/// プレミアムの項目・特典を画面に出すか。販売していない間は、すでに権利を持つ人にだけ出す。
+final premiumVisibleProvider = Provider<bool>(
+  (ref) => premiumSalesEnabled || ref.watch(isAdFreeProvider),
+);
+
 /// 起動直後の広告を出してよいか。[isAdFreeProvider]は購入情報が届くまでfalseを返すため、
 /// 起動時にそのまま使うと購入済みの人にも広告が出てしまう。購入情報が届くのを待ち、
 /// 時間内に確認できなければ（オフライン等）、購入済みの可能性があるので出さない。

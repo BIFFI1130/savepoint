@@ -25,6 +25,7 @@ import '../../features/social/presentation/screens/user_list_screen.dart';
 import '../../features/social/presentation/screens/user_profile_screen.dart';
 import '../../features/social/presentation/screens/user_search_screen.dart';
 import '../../features/social/presentation/screens/username_onboarding_screen.dart';
+import '../subscription/subscription_providers.dart';
 import '../../features/settings/presentation/screens/settings_about_screen.dart';
 import '../../features/settings/presentation/screens/settings_account_screen.dart';
 import '../../features/settings/presentation/screens/settings_display_screen.dart';
@@ -266,6 +267,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/subscription/paywall',
+        redirect: (context, state) =>
+            premiumSalesEnabled ? null : '/settings',
         builder: (context, state) => PaywallScreen(
           source: state.uri.queryParameters['source'] ?? 'unknown',
         ),
